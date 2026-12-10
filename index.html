@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>វត្តមាន 7B • វិទ្យាល័យ ហ៊ុន សែន កំពង់លាវ</title>
+  <meta name="description" content="ប្រព័ន្ធស្រង់វត្តមានសិស្សថ្នាក់ទី ៧B — វិទ្យាល័យ ហ៊ុន សែន កំពង់លាវ">
+  <meta name="theme-color" content="#0a2f8f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="វត្តមាន 7B">
+  <link rel="preload" href="fonts/battambang-khmer-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css">
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <img class="logo" src="icons/logo.webp" alt="ឡូហ្គូវិទ្យាល័យ ហ៊ុន សែន កំពង់លាវ">
+      <div class="brand">
+        <h1>វិទ្យាល័យ ហ៊ុន សែន កំពង់លាវ</h1>
+        <small>ប្រព័ន្ធស្រង់វត្តមាន • ថ្នាក់ទី ៧B • ២០២៦-២០២៧</small>
+      </div>
+      <div class="clock"><b id="clk">--:--</b><span id="clkDate"></span></div>
+    </div>
+    <div class="who hidden" id="whoBar">
+      <span class="chip" id="whoName"></span>
+      <span class="net" id="net"><i></i><span>អនឡាញ</span></span>
+      <span class="pend hidden" id="pend" onclick="showQueue()"></span>
+      <button onclick="doLogout()">ចាកចេញ</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ================= LOGIN ================= -->
+    <section id="vLogin" class="hidden">
+      <div class="card lift" style="text-align:center">
+        <div class="login-logo"><img class="logo" src="icons/logo.webp" alt="ឡូហ្គូវិទ្យាល័យ ហ៊ុន សែន កំពង់លាវ"></div>
+        <h2>សូមបញ្ចូលលេខ PIN</h2>
+        <div class="muted">សម្រាប់ប្រធានថ្នាក់ អនុប្រធានថ្នាក់ និងគ្រូបន្ទុកថ្នាក់</div>
+        <div class="pin-dots" id="pinDots"></div>
+        <div class="err" id="pinErr"></div>
+        <div class="pad" id="pad"></div>
+      </div>
+    </section>
+
+    <!-- ================= MONITOR HOME ================= -->
+    <section id="vHome" class="hidden">
+      <div class="card lift" id="heroCard"></div>
+      <div id="banners"></div>
+      <div class="card">
+        <h2 id="todayLabel">កាលវិភាគថ្ងៃនេះ</h2>
+        <div id="timeline"></div>
+      </div>
+    </section>
+
+    <!-- ================= MARKING ================= -->
+    <section id="vMark" class="hidden">
+      <div class="card lift">
+        <div class="hero">
+          <div class="num"><small id="mSes">ព្រឹក</small><b id="mNum">១</b><small>ម៉ោងទី</small></div>
+          <div>
+            <div class="sub" id="mSub"></div>
+            <div class="muted" id="mWhen"></div>
+            <div id="mBadge"></div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="s-ok"><b id="cOk">0</b>មក</div>
+          <div class="s-a"><b id="cA">0</b>ឥតច្បាប់</div>
+          <div class="s-p"><b id="cP">0</b>មានច្បាប់</div>
+          <div class="s-l"><b id="cL">0</b>មកយឺត</div>
+        </div>
+        <div class="tools">
+          <input id="q" placeholder="🔍 ស្វែងរកឈ្មោះ ឬលេខ..." oninput="renderList()">
+          <button class="btn ghost sm" id="fBtn" onclick="toggleFilter()">តែអវត្តមាន</button>
+        </div>
+        <div class="legend">
+          <span><b style="background:var(--ok)">✓</b>មក</span>
+          <span><b style="background:var(--a)">A</b>ឥតច្បាប់</span>
+          <span><b style="background:var(--p)">P</b>មានច្បាប់</span>
+          <span><b style="background:var(--l)">L</b>មកយឺត</span>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="card">
+        <label class="lb" for="note" style="margin-top:0">📝 កំណត់សម្គាល់ (ប្រសិនបើមាន)</label>
+        <textarea id="note" maxlength="300" placeholder="ឧ. គ្រូមិនបានមកបង្រៀន / ផ្លាស់ប្ដូរម៉ោង..."></textarea>
+      </div>
+    </section>
+
+    <!-- ================= ADMIN ================= -->
+    <section id="vAdmin" class="hidden">
+      <div class="tabs">
+        <button data-t="pTake" class="on" onclick="tab('pTake')">📝 ស្រង់/កែ</button>
+        <button data-t="pReport" onclick="tab('pReport')">📊 របាយការណ៍</button>
+        <button data-t="pSet" onclick="tab('pSet')">⚙️ ការកំណត់</button>
+      </div>
+
+      <div id="adminOffline" class="banner warn hidden">📴 គ្មានអ៊ីនធឺណិត — ទំព័រគ្រូត្រូវការអ៊ីនធឺណិត</div>
+      <div id="pTake" class="pane">
+        <div class="card">
+          <h2>ស្រង់ ឬកែវត្តមានតាមថ្ងៃ</h2>
+          <div class="row">
+            <input type="date" class="field" id="aDate">
+            <button class="btn" style="flex:0 0 auto" onclick="loadDay()">បង្ហាញ</button>
+          </div>
+          <div class="muted" id="aDayLabel" style="margin-top:8px"></div>
+          <div class="plist" id="aPeriods"></div>
+        </div>
+      </div>
+
+      <div id="pReport" class="pane hidden">
+        <div class="card">
+          <h2>របាយការណ៍ប្រចាំខែ (រាប់តាមម៉ោង)</h2>
+          <div class="row">
+            <input type="month" class="field" id="rMonth">
+            <button class="btn" style="flex:0 0 auto" onclick="loadReport()">បង្ហាញ</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn ghost" onclick="window.print()">🖨 បោះពុម្ព</button>
+            <button class="btn gold" onclick="exportReport()">📗 នាំចេញ Google Sheet</button>
+          </div>
+          <label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:8px">
+            <input type="checkbox" id="rNewFile"> បង្កើតជាឯកសារ Google Sheet ថ្មីដាច់ដោយឡែក
+          </label>
+          <div id="rLinks"></div>
+        </div>
+        <div id="printArea">
+          <div class="print-only" id="pHead"></div>
+          <div class="rep-wrap"><div id="rTable" class="empty muted">សូមជ្រើសរើសខែ រួចចុច «បង្ហាញ»</div></div>
+          <div class="print-only" id="pFoot"></div>
+        </div>
+      </div>
+
+      <div id="pSet" class="pane hidden">
+        <div class="card">
+          <h2>🤖 ភ្ជាប់ Telegram Bot</h2>
+          <ol class="steps">
+            <li>ក្នុង Telegram ស្វែងរក <b>@BotFather</b> → វាយ <b>/newbot</b> → ដាក់ឈ្មោះ Bot → ចម្លង <b>Token</b></li>
+            <li>បិទភ្ជាប់ Token ខាងក្រោម រួចចុច «រក្សាទុក»</li>
+            <li>បន្ថែម Bot ចូលក្នុង Group អាណាព្យាបាល រួចផ្ញើសារណាមួយក្នុង Group</li>
+            <li>ចុច «ស្វែងរក Group» រួចជ្រើសរើស Group → ចុច «សាកល្បងផ្ញើ»</li>
+          </ol>
+          <div class="muted" id="tgState"></div>
+          <label class="lb">Bot Token</label>
+          <div class="row">
+            <input class="field" id="botToken" placeholder="123456789:AAH...">
+            <button class="btn" style="flex:0 0 auto" onclick="saveToken()">រក្សាទុក</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn ghost" onclick="findChats()">🔎 ស្វែងរក Group</button>
+            <button class="btn gold" onclick="testTg()">📨 សាកល្បងផ្ញើ</button>
+          </div>
+          <div id="chatList" class="plist"></div>
+        </div>
+
+        <div class="card">
+          <h2>📅 ថ្ងៃឈប់សម្រាក</h2>
+          <div class="muted">ថ្ងៃទាំងនេះនឹងមិនបង្ហាញក្នុងរបាយការណ៍ ហើយប្រធានថ្នាក់មិនអាចស្រង់បានទេ (ថ្ងៃអាទិត្យរំលងដោយស្វ័យប្រវត្តិ)</div>
+          <div class="row" style="margin-top:10px">
+            <input type="date" class="field" id="hDate">
+            <input class="field" id="hReason" placeholder="មូលហេតុ">
+            <button class="btn" style="flex:0 0 auto" onclick="addHol()">បន្ថែម</button>
+          </div>
+          <div id="holList" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h2>🔗 តំណភ្ជាប់</h2>
+          <label class="lb">តំណកម្មវិធី (ផ្ញើឱ្យប្រធាន/អនុប្រធានថ្នាក់ ដើម្បីដំឡើង)</label>
+          <div class="link" id="pwaUrl"></div>
+          <label class="lb">API (Apps Script Web App)</label>
+          <div class="link" id="appUrl"></div>
+          <label class="lb">Google Sheet ទិន្នន័យ (កែឈ្មោះសិស្ស កាលវិភាគ PIN អ្នកស្រង់)</label>
+          <div class="link"><a id="sheetUrl" target="_blank">បើក Google Sheet</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bar hidden" id="markBar">
+    <div class="bar-in">
+      <button class="btn ghost" style="flex:0 0 auto" onclick="closeMark()">← ត្រឡប់</button>
+      <button class="btn" id="submitBtn" onclick="confirmSubmit()">📨 បញ្ជូនវត្តមាន</button>
+    </div>
+  </div>
+
+  <div id="modal"></div>
+  <div class="toast hidden" id="toast"></div>
+  <div class="loading hidden" id="loading"><div class="spin"></div></div>
+
+
+  <button class="btn gold install hidden" id="installBtn" onclick="doInstall()">📲 ដំឡើងកម្មវិធី</button>
+</body>
+</html>
