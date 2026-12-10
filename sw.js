@@ -1,7 +1,7 @@
 /* Service Worker — វត្តមាន 7B
  * ⚠️ រាល់ពេលកែឯកសារណាមួយ សូមប្ដូរលេខ VERSION ខាងក្រោម (ឧ. v1.0.1) ដើម្បីឱ្យទូរសព្ទទាញកំណែថ្មី
  */
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.2.1';
 const CACHE = 'att7b-' + VERSION;
 const ASSETS = [
   './', './index.html', './app.css', './app.js', './config.js', './manifest.webmanifest',
